@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | BlogSpace{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <span class="tag">SHARE YOUR IDEAS</span>
+    <h1>Welcome to BlogSpace</h1>
+    <p>Discover stories, share your thoughts and connect with readers.</p>
+
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('create_post') }}" class="btn">Write a Blog</a>
+    {% else %}
+        <a href="{{ url_for('register') }}" class="btn">Get Started</a>
+    {% endif %}
+</section>
+
+<h2 class="section-title">Latest Blog Posts</h2>
+
+<div class="posts-grid">
+    {% for post in posts %}
+        <article class="post-card">
+            <span class="tag">ARTICLE</span>
+
+            <h2>{{ post.title }}</h2>
+
+            <p class="meta">
+                By {{ post.author.username }} |
+                {{ post.created_at.strftime('%d %b %Y') }}
+            </p>
+
+            <p>{{ post.content | truncate(180) }}</p>
+
+            <div class="card-bottom">
+                <span>{{ post.comments | length }} Comments</span>
+
+                <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn">
+                    Read More
+                </a>
+            </div>
+        </article>
+    {% else %}
+        <div class="empty-state">
+            <h3>No blog posts yet</h3>
+            <p>Be the first to share your story.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} | BlogSpace{% endblock %}
+
+{% block content %}
+
+<article class="article-card">
+
+    <span class="tag">BLOG ARTICLE</span>
+
+    <h1>{{ post.title }}</h1>
+
+    <p class="meta">
+        Written by {{ post.author.username }} |
+        {{ post.created_at.strftime('%d %B %Y') }}
+    </p>
+
+    <div class="article-content">{{ post.content }}</div>
+
+    {% if current_user.is_authenticated and current_user.id == post.user_id %}
+        <a href="{{ url_for('edit_post', post_id=post.id) }}" class="btn btn-edit">Edit Post</a>
+    {% endif %}
+
+</article>
+
+<section class="comments-section">
+
+    <h2>Comments ({{ post.comments | length }})</h2>
+
+    {% if current_user.is_authenticated %}
+
+        <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <textarea name="content" rows="4" placeholder="Write your comment..." required></textarea>
+
+            <button type="submit" class="btn">Post Comment</button>
+        </form>
+
+    {% else %}
+
+        <p>
+            <a href="{{ url_for('login') }}">Login</a>
+            to leave a comment.
+        </p>
+
+    {% endif %}
+
+    {% for comment in post.comments %}
+
+        <div class="comment-card">
+
+            <h4>{{ comment.author.username }}</h4>
+
+            <p class="meta">
+                {{ comment.created_at.strftime('%d %b %Y') }}
+            </p>
+
+            <p>{{ comment.content }}</p>
+
+            {% if current_user.is_authenticated and current_user.id == comment.user_id %}
+
+                <form method="POST"
+                      action="{{ url_for('delete_comment', comment_id=comment.id) }}"
+                      class="delete-form">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button type="submit" class="btn btn-danger">Delete</button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <p class="meta">No comments yet. Start the conversation!</p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

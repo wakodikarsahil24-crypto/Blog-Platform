@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Post | BlogSpace{% endblock %}
+
+{% block content %}
+
+<div class="editor-card">
+
+    <h1>Edit Blog Post</h1>
+    <p>Update your existing blog content.</p>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>Blog Title</label>
+        <input type="text" name="title" value="{{ post.title }}" maxlength="200" required>
+
+        <label>Blog Content</label>
+        <textarea name="content" rows="14" required>{{ post.content }}</textarea>
+
+        <div class="actions">
+            <button type="submit" class="btn">Save Changes</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}
